@@ -4,154 +4,73 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Certificate Verification - NEXTGEN Research 2026</title>
+<link rel="icon" href="logos/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 <style>
-  :root{
-    --forest:#1E5C2A;
-    --leaf:#4DB840;
-    --ink:#111;
-    --muted:#5A6B5C;
-    --line:#D8E4D9;
-    --bg:#F5FAF5;
-    --white:#FFFFFF;
-    --fail:#B32B1E;
-    --fail-bg:#FDF3F2;
-    --fail-line:rgba(179,43,30,0.2);
-  }
-  *{box-sizing:border-box;margin:0;padding:0;}
-  body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;}
-  .topbar{background:var(--forest);height:5px;flex:none;}
-  main{flex:1;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px;}
-  header{text-align:center;margin-bottom:32px;}
-  header img{width:180px;object-fit:contain;margin-bottom:12px;}
-  header .org{font-size:13px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--forest);}
-  header .uni{font-size:12px;color:var(--muted);margin-top:2px;}
-  .card{background:var(--white);border:1px solid var(--line);border-radius:8px;width:100%;max-width:460px;padding:36px 32px 32px;box-shadow:0 4px 24px rgba(30,92,42,0.07);}
-  .card-title{font-family:'Playfair Display',Georgia,serif;font-size:22px;font-weight:600;color:var(--forest);margin-bottom:4px;}
-  .card-sub{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.55;}
-  label{display:block;font-size:11.5px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
-  input{display:block;width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:5px;font-family:'Inter',sans-serif;font-size:14px;color:var(--ink);background:var(--white);margin-bottom:16px;transition:border-color 0.15s;}
-  input:focus{outline:none;border-color:var(--leaf);}
-  input#cert-id{font-family:'Courier New',monospace;font-size:15px;letter-spacing:0.12em;text-transform:uppercase;}
-  button.verify-btn{width:100%;padding:13px;background:var(--forest);color:var(--white);font-family:'Inter',sans-serif;font-size:14px;font-weight:600;border:none;border-radius:5px;cursor:pointer;transition:background 0.15s;margin-top:4px;}
-  button.verify-btn:hover{background:#174d22;}
-  button.verify-btn:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;}
-  .divider{border:none;border-top:1px solid var(--line);margin:28px 0;}
-  #result{min-height:1px;}
-  .result-ok,.result-fail{animation:rise 0.3s ease;}
-  @keyframes rise{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
-  @media(prefers-reduced-motion:reduce){.result-ok,.result-fail{animation:none;}}
-  .badge-row{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
-  .seal{width:44px;height:44px;background:var(--leaf);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:white;flex:none;}
-  .verified-label{font-size:11.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--leaf);}
-  .recipient-name{font-family:'Playfair Display',serif;font-size:24px;font-weight:600;color:var(--forest);line-height:1.2;margin-top:2px;}
-  .verified-msg{font-size:13px;color:var(--muted);line-height:1.6;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line);}
-  .meta{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-  .meta-item dt{font-size:11px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;}
-  .meta-item dd{font-size:13px;font-weight:500;color:var(--ink);}
-  .linkedin-btn{display:inline-flex;align-items:center;gap:8px;margin-top:20px;padding:10px 18px;background:#0A66C2;color:white;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;border:none;border-radius:4px;cursor:pointer;text-decoration:none;transition:background 0.15s;}
-  .linkedin-btn:hover{background:#004182;}
-  .linkedin-btn svg{flex:none;}
-  .result-fail{background:var(--fail-bg);border:1px solid var(--fail-line);border-radius:6px;padding:20px 22px;}
-  .fail-icon{font-size:20px;margin-bottom:8px;}
-  .fail-title{font-weight:600;font-size:14px;color:var(--fail);margin-bottom:6px;}
-  .fail-body{font-size:13px;color:var(--muted);line-height:1.6;}
-  .checking{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;}
-  .spinner{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--leaf);border-radius:50%;animation:spin 0.7s linear infinite;flex:none;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-  .about{width:100%;max-width:460px;margin-top:28px;}
-  .about-title{font-size:11.5px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
-  .about-card{background:var(--white);border:1px solid var(--line);border-radius:8px;padding:24px 28px;box-shadow:0 2px 12px rgba(30,92,42,0.05);}
-  .about-event-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--forest);margin-bottom:8px;}
-  .about-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;}
-  .about-divider{border:none;border-top:1px solid var(--line);margin:18px 0;}
-  .speakers-label{font-size:11px;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
-  .speaker{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
-  .speaker:last-child{margin-bottom:0;}
-  .speaker-dot{width:8px;height:8px;border-radius:50%;background:var(--leaf);flex:none;margin-top:5px;}
-  .speaker-name{font-size:13px;font-weight:600;color:var(--ink);}
-  .speaker-role{font-size:12px;color:var(--muted);margin-top:1px;line-height:1.45;}
-  .speaker-tag{display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;background:#EAF5EA;color:var(--forest);padding:2px 7px;border-radius:3px;margin-bottom:3px;}
-  footer{text-align:center;font-size:12px;color:var(--muted);padding:24px 20px;border-top:1px solid var(--line);margin-top:auto;}
+  .org-name{font-weight:600;margin:0 0 .5rem;color:var(--green);}
+  .about{margin-top:2rem;}
+  .about p{color:var(--slate);}
+  .speakers{list-style:none;margin:0;padding:0;}
+  .speakers li{padding:.6rem 0;border-top:1px solid var(--rule);}
+  .speakers span{display:block;color:var(--slate);font-size:.85rem;}
 </style>
 </head>
 <body>
 
-<div class="topbar"></div>
+<header class="site-header">
+  <a class="brand" href="https://truecert.netlify.app"><img src="logos/truecert-logo.png" alt="TrueCert"></a>
+</header>
 
-<main>
-  <header>
-    <!-- <img src="Green_Club_logo_1.png" alt="Green Club FCT"> -->
-    <div class="org">Green Club of FCT</div>
-    <div class="uni">University of Kelaniya</div>
-  </header>
+<div class="hero">
+  <div class="wrap">
+    <p class="org-name">Green Club of FCT, University of Kelaniya</p>
+    <h1>NEXTGEN Research 2026</h1>
+    <p class="lead">Enter the details exactly as they appear on the certificate to check that it is authentic.</p>
+  </div>
+</div>
 
-  <div class="card">
-    <h1 class="card-title">Certificate Verification</h1>
-    <p class="card-sub">Enter the details exactly as they appear on the certificate to confirm its authenticity.</p>
-
-    <label for="cert-name">Full name on certificate</label>
-    <input type="text" id="cert-name" placeholder="e.g. Amara Wickramasinghe" autocomplete="off">
-
-    <label for="cert-date">Date issued</label>
-    <input type="text" id="cert-date" placeholder="e.g. 07-05-2026" autocomplete="off">
-
-    <label for="cert-id">Certificate ID</label>
-    <input type="text" id="cert-id" placeholder="e.g. 04C43F52" autocomplete="off" maxlength="8">
-
-    <button class="verify-btn" onclick="handleVerify()">Verify Certificate</button>
-
-    <div id="result"></div>
+<main class="wrap">
+  <div class="panel">
+    <form id="verify-form">
+      <div class="field">
+        <label for="cert-name">Full name on certificate</label>
+        <input type="text" id="cert-name" placeholder="e.g. Amara Wickramasinghe" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="cert-date">Date issued</label>
+        <input type="text" id="cert-date" placeholder="e.g. 07-05-2026" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="cert-id">Certificate ID</label>
+        <input type="text" id="cert-id" placeholder="e.g. 04C43F52" autocomplete="off" maxlength="8" required>
+      </div>
+      <button type="submit" id="verify-btn">Verify certificate</button>
+    </form>
   </div>
 
-  <div class="about">
-    <div class="about-title">About the event</div>
-    <div class="about-card">
-      <div class="about-event-name">NEXTGEN Research 2026</div>
-      <p class="about-desc">
-        NEXTGEN Research 2026 was an undergraduate research workshop organized by the Green Club of the Faculty of Computing &amp; Technology, University of Kelaniya, held on 5th July 2026. The workshop was designed to introduce undergraduates to the world of research - covering what research is, how to conduct it, how to think critically, and the opportunities it opens. Participants heard from researchers and academics working at the frontiers of their fields, and were equipped with practical knowledge to begin their own research journeys.
-      </p>
+  <div id="result" aria-live="polite"></div>
 
-      <div class="about-divider"></div>
-
-      <div class="speakers-label">Speakers</div>
-
-      <div class="speaker">
-        <div class="speaker-dot"></div>
-        <div>
-          <div class="speaker-tag">Keynote</div>
-          <div class="speaker-name">Dr. Rasika Rajapaksha</div>
-          <div class="speaker-role">Senior Lecturer, University of Kelaniya<br>Post Doctoral in Data Science, University of Wyoming, USA<br>PhD in Mathematics, University of Central Florida, USA</div>
-        </div>
-      </div>
-
-      <div class="speaker">
-        <div class="speaker-dot"></div>
-        <div>
-          <div class="speaker-name">Mr. Charith Lakshan</div>
-          <div class="speaker-role">PhD Candidate in Engineering (Computational Mechanics)<br>University of Waikato, New Zealand</div>
-        </div>
-      </div>
-
-      <div class="speaker">
-        <div class="speaker-dot"></div>
-        <div>
-          <div class="speaker-name">Mr. Rahul Piyadigama</div>
-          <div class="speaker-role">PhD Candidate in Materials Processing Engineering<br>University of Waikato, New Zealand</div>
-        </div>
-      </div>
-
-    </div>
-  </div>
+  <section class="about">
+    <h2>About the event</h2>
+    <p>NEXTGEN Research 2026 was an undergraduate research workshop organized by the Green Club of the Faculty of Computing &amp; Technology, University of Kelaniya, held on 5th July 2026. The workshop was designed to introduce undergraduates to the world of research - covering what research is, how to conduct it, how to think critically, and the opportunities it opens. Participants heard from researchers and academics working at the frontiers of their fields, and were equipped with practical knowledge to begin their own research journeys.</p>
+    <h2>Speakers</h2>
+    <ul class="speakers">
+      <li><strong>Dr. Rasika Rajapaksha</strong> (Keynote)<span>Senior Lecturer, University of Kelaniya<br>Post Doctoral in Data Science, University of Wyoming, USA<br>PhD in Mathematics, University of Central Florida, USA</span></li>
+      <li><strong>Mr. Charith Lakshan</strong><span>PhD Candidate in Engineering (Computational Mechanics)<br>University of Waikato, New Zealand</span></li>
+      <li><strong>Mr. Rahul Piyadigama</strong><span>PhD Candidate in Materials Processing Engineering<br>University of Waikato, New Zealand</span></li>
+    </ul>
+  </section>
 </main>
 
 <footer>
-  Certificates issued by Green Club, Faculty of Computing &amp; Technology, University of Kelaniya &nbsp;·&nbsp; NEXTGEN Research 2026
+  <div class="wrap"><p>Certificates issued by Green Club, Faculty of Computing &amp; Technology, University of Kelaniya</p></div>
 </footer>
 
 <script>
   const WORKER_URL = "https://nextgen-verification.sani2005bro2005.workers.dev";
+  const $ = id => document.getElementById(id);
 
   function escapeHtml(str){
     return String(str).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -162,95 +81,61 @@
     const params = new URLSearchParams({
       startTask:"CERTIFICATION_NAME",
       name:"NEXTGEN Research 2026",
-      organizationId: "89857424",
+      organizationId:"89857424",
       issueYear:"2026", issueMonth:"7",
       certUrl:verifyURL, certId:certId
     });
     return `https://www.linkedin.com/profile/add?${params}`;
   }
 
-  function showChecking(){
-    document.getElementById('result').innerHTML=`
-      <hr class="divider">
-      <div class="checking"><div class="spinner"></div>Verifying certificate details…</div>`;
+  function show(state, html){
+    $('result').className = state;
+    $('result').innerHTML = html;
   }
 
   function showVerified(name, certId, date){
-    const liURL = buildLinkedInURL(name, certId, date);
-    document.getElementById('result').innerHTML=`
-      <hr class="divider">
-      <div class="result-ok">
-        <div class="badge-row">
-          <div class="seal">✓</div>
-          <div>
-            <div class="verified-label">Certificate Verified</div>
-            <div class="recipient-name">${escapeHtml(name)}</div>
-          </div>
-        </div>
-        <p class="verified-msg">
-          This certificate is authentic and was issued by the Green Club of the Faculty of Computing &amp; Technology, University of Kelaniya, in recognition of participation in NEXTGEN Research 2026. The credential on record matches the details provided.
-        </p>
-        <dl class="meta">
-          <div class="meta-item"><dt>Event</dt><dd>NEXTGEN Research 2026</dd></div>
-          <div class="meta-item"><dt>Date Issued</dt><dd>${escapeHtml(date)}</dd></div>
-          <div class="meta-item"><dt>Issued by</dt><dd>Green Club FCT · UoK</dd></div>
-          <div class="meta-item"><dt>Certificate ID</dt><dd>${escapeHtml(certId)}</dd></div>
-        </dl>
-        <a class="linkedin-btn" href="${escapeHtml(liURL)}" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M20.447 20.452H17.21v-5.569c0-1.327-.025-3.037-1.85-3.037-1.851 0-2.135 1.445-2.135 2.939v5.667H9.99V9h3.114v1.561h.044c.434-.823 1.492-1.69 3.07-1.69 3.284 0 3.89 2.162 3.89 4.971v6.61zM5.337 7.433a1.814 1.814 0 1 1 0-3.628 1.814 1.814 0 0 1 0 3.628zm1.561 13.019H3.775V9h3.123v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.226.792 24 1.771 24h20.451C23.2 24 24 23.226 24 22.271V1.729C24 .774 23.2 0 22.225 0z"/></svg>
-          Add to LinkedIn Profile
-        </a>
-      </div>`;
-  }
-
-  function showFail(){
-    document.getElementById('result').innerHTML=`
-      <hr class="divider">
-      <div class="result-fail">
-        <div class="fail-icon">✕</div>
-        <div class="fail-title">Certificate Not Found</div>
-        <div class="fail-body">
-          The details provided do not match any certificate issued for NEXTGEN Research 2026. Please ensure the full name, date issued, and Certificate ID are entered exactly as they appear on the certificate, including correct spacing and capitalisation, then try again.<br><br>
-          If you believe this is an error, please contact the Green Club of FCT directly.
-        </div>
-      </div>`;
-  }
-
-  function showError(){
-    document.getElementById('result').innerHTML=`
-      <hr class="divider">
-      <div class="result-fail">
-        <div class="fail-title">Verification Unavailable</div>
-        <div class="fail-body">The verification server could not be reached. Please check your internet connection and try again. If the issue persists, contact the Green Club of FCT.</div>
-      </div>`;
+    const rows = [["Name",name],["Event","NEXTGEN Research 2026"],["Date issued",date],["Issued by","Green Club FCT, UoK"],["Certificate ID",certId]];
+    show('ok', `
+      <p class="status"><span class="icon">✓</span>Certificate verified</p>
+      <p class="note">This certificate is authentic and was issued by the Green Club of FCT, University of Kelaniya, for participation in NEXTGEN Research 2026.</p>
+      <dl class="record">${rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
+      <a class="share" href="${escapeHtml(buildLinkedInURL(name, certId, date))}" target="_blank" rel="noopener"><span class="in">in</span>Add to LinkedIn profile</a>`);
   }
 
   async function verify(name, date, certId){
-    showChecking();
-    const url=`${WORKER_URL}/?id=${encodeURIComponent(certId)}&name=${encodeURIComponent(name)}&date=${encodeURIComponent(date)}`;
+    show('', '<p class="note">Verifying certificate details…</p>');
+    $('verify-btn').disabled = true;
+    const url = `${WORKER_URL}/?id=${encodeURIComponent(certId)}&name=${encodeURIComponent(name)}&date=${encodeURIComponent(date)}`;
     try{
-      const res=await fetch(url);
-      const data=await res.json();
+      const res = await fetch(url);
+      if(res.status === 429 || res.status >= 500) throw new Error(res.status);
+      const data = await res.json();
       if(data.valid) showVerified(name, certId, date);
-      else showFail();
-    }catch{showError();}
+      else show('fail', `
+        <p class="status"><span class="icon">✕</span>Certificate not found</p>
+        <p class="note">These details do not match any NEXTGEN Research 2026 certificate. Enter the name, date and ID exactly as printed, including spacing and capitals. If you think this is an error, contact the Green Club of FCT.</p>`);
+    }catch{
+      show('fail', `
+        <p class="status"><span class="icon">!</span>Verification unavailable</p>
+        <p class="note">The verification server could not be reached. Check your connection and try again, or contact the Green Club of FCT.</p>`);
+    }finally{
+      $('verify-btn').disabled = false;
+    }
   }
 
-  function handleVerify(){
-    const name   = document.getElementById('cert-name').value.trim();
-    const date   = document.getElementById('cert-date').value.trim();
-    const certId = document.getElementById('cert-id').value.trim().toUpperCase();
-    if(!name || !date || !certId) return;
-    verify(name, date, certId);
-  }
+  $('verify-form').addEventListener('submit', e=>{
+    e.preventDefault();
+    const name = $('cert-name').value.trim();
+    const date = $('cert-date').value.trim();
+    const certId = $('cert-id').value.trim().toUpperCase();
+    if(name && date && certId) verify(name, date, certId);
+  });
 
-  document.addEventListener('keydown',e=>{if(e.key==='Enter') handleVerify();});
-
-  const p=new URLSearchParams(location.search);
+  const p = new URLSearchParams(location.search);
   if(p.get('id') && p.get('name') && p.get('date')){
-    document.getElementById('cert-name').value = p.get('name');
-    document.getElementById('cert-date').value = p.get('date');
-    document.getElementById('cert-id').value   = p.get('id');
+    $('cert-name').value = p.get('name');
+    $('cert-date').value = p.get('date');
+    $('cert-id').value = p.get('id');
     verify(p.get('name'), p.get('date'), p.get('id'));
   }
 </script>
